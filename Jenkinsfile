@@ -1,20 +1,35 @@
-Jenkinsfile
+
 pipeline {
     agent any
 
     stages {
-        stage('Build') {
+        stage('Check Java') {
             steps {
-                echo 'Compiling Java Program'
-                bat 'javac AppTest.java'
+                bat 'java -version'
+                bat 'javac -version'
             }
         }
 
-        stage('Test') {
+        stage('Compile') {
             steps {
-                echo 'Running Java Program'
-                bat 'java AppTest'
+                bat 'if not exist out mkdir out'
+                bat 'javac -d out AppTest.java'
             }
+        }
+
+        stage('Run Java Program') {
+            steps {
+                bat 'java -cp out AppTest'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'BUILD SUCCESSFUL!'
+        }
+        failure {
+            echo 'BUILD FAILED!'
         }
     }
 }
